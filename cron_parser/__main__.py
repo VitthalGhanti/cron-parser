@@ -19,7 +19,12 @@ def main(argv=None) -> int:
     except CronParseError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
-    print(format_table(schedule))
+    try:
+        print(format_table(schedule))
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # Reader closed early (e.g. `| head`); exit quietly instead of a traceback.
+        sys.stderr.close()
     return 0
 
 
